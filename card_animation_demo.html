@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Card Animation Sequence Demo</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      font-family: Arial, sans-serif;
+      background: radial-gradient(circle at top, #20242f 0%, #0d0f14 55%, #07080b 100%);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 32px;
+    }
+
+    .demo-wrapper {
+      width: 100%;
+      max-width: 1100px;
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 32px;
+    }
+
+    .header h1 {
+      font-size: 34px;
+      margin-bottom: 10px;
+      letter-spacing: -0.5px;
+    }
+
+    .header p {
+      color: #b7bdcc;
+      font-size: 15px;
+    }
+
+    .board {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+    }
+
+    .column {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 22px;
+      padding: 18px;
+      min-height: 390px;
+      backdrop-filter: blur(14px);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+      overflow: hidden;
+    }
+
+    .column-title {
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .badge {
+      font-size: 12px;
+      color: #d6d9e4;
+      background: rgba(255, 255, 255, 0.1);
+      padding: 5px 9px;
+      border-radius: 999px;
+    }
+
+    .card {
+      background: #ffffff;
+      color: #171923;
+      border-radius: 18px;
+      padding: 18px;
+      margin-bottom: 14px;
+      box-shadow: 0 16px 35px rgba(0, 0, 0, 0.28);
+      transform-style: preserve-3d;
+      will-change: transform, opacity;
+    }
+
+    .card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .order-id {
+      font-size: 13px;
+      color: #6b7280;
+      font-weight: 700;
+    }
+
+    .status {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 5px 8px;
+      border-radius: 999px;
+      background: #fff4d8;
+      color: #a86700;
+    }
+
+    .card h3 {
+      font-size: 18px;
+      margin-bottom: 8px;
+    }
+
+    .card p {
+      font-size: 13px;
+      color: #5f6675;
+      line-height: 1.5;
+      margin-bottom: 14px;
+    }
+
+    .meta {
+      display: flex;
+      justify-content: space-between;
+      border-top: 1px solid #eef0f4;
+      padding-top: 12px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .controls {
+      margin-top: 28px;
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    button {
+      border: 0;
+      background: #ffffff;
+      color: #111318;
+      padding: 12px 18px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+      box-shadow: 0 12px 25px rgba(0, 0, 0, 0.22);
+    }
+
+    button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 16px 32px rgba(0, 0, 0, 0.32);
+      background: #f4f6fb;
+    }
+
+    /* Animation 1: Card Enters - Fade In + 3D Flip X */
+    @keyframes cardEnterFlipX {
+      0% {
+        opacity: 0;
+        transform: perspective(900px) rotateX(-90deg) scale(0.92);
+      }
+
+      60% {
+        opacity: 1;
+        transform: perspective(900px) rotateX(12deg) scale(1.02);
+      }
+
+      100% {
+        opacity: 1;
+        transform: perspective(900px) rotateX(0deg) scale(1);
+      }
+    }
+
+    .card-enter {
+      animation: cardEnterFlipX 0.7s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      transform-origin: top center;
+    }
+
+    /* Animation 2: Card Movement - Slide Left to Right */
+    @keyframes cardSlideLeftToRight {
+      0% {
+        opacity: 0.65;
+        transform: translateX(-80px) scale(0.98);
+      }
+
+      70% {
+        opacity: 1;
+        transform: translateX(10px) scale(1.01);
+      }
+
+      100% {
+        opacity: 1;
+        transform: translateX(0) scale(1);
+      }
+    }
+
+    .card-move {
+      animation: cardSlideLeftToRight 0.65s ease-in-out forwards;
+    }
+
+    /* Animation 3: Card Exit - Multiple Blinks + Fade Out */
+    @keyframes cardBlinkFadeOut {
+      0% {
+        opacity: 1;
+        transform: scale(1);
+      }
+
+      14% {
+        opacity: 0.2;
+      }
+
+      28% {
+        opacity: 1;
+      }
+
+      42% {
+        opacity: 0.2;
+      }
+
+      56% {
+        opacity: 1;
+      }
+
+      75% {
+        opacity: 0.4;
+        transform: scale(0.98);
+      }
+
+      100% {
+        opacity: 0;
+        transform: scale(0.92) translateY(8px);
+      }
+    }
+
+    .card-exit {
+      animation: cardBlinkFadeOut 0.9s ease-in-out forwards;
+    }
+
+    @media (max-width: 900px) {
+      .board {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="demo-wrapper">
+    <section class="header">
+      <h1>Card Animation Sequence</h1>
+      <p>Sample animation behavior for order cards moving through Pending, Accepted, and Preparing states.</p>
+    </section>
+
+    <section class="board">
+      <div class="column">
+        <div class="column-title">
+          Pending
+          <span class="badge">Entry</span>
+        </div>
+
+        <article class="card" id="entryCard">
+          <div class="card-top">
+            <span class="order-id">#ORD-1024</span>
+            <span class="status">Pending</span>
+          </div>
+          <h3>Chicken Burger Combo</h3>
+          <p>New order card appears with fade-in and 3D Flip X animation.</p>
+          <div class="meta">
+            <span>Table 08</span>
+            <span>AED 58.00</span>
+          </div>
+        </article>
+      </div>
+
+      <div class="column">
+        <div class="column-title">
+          Accepted
+          <span class="badge">Move</span>
+        </div>
+
+        <article class="card" id="moveCard">
+          <div class="card-top">
+            <span class="order-id">#ORD-1025</span>
+            <span class="status">Accepted</span>
+          </div>
+          <h3>Margherita Pizza</h3>
+          <p>Card slides from left to right when moving between order status columns.</p>
+          <div class="meta">
+            <span>Table 12</span>
+            <span>AED 42.00</span>
+          </div>
+        </article>
+      </div>
+
+      <div class="column">
+        <div class="column-title">
+          Preparing
+          <span class="badge">Exit</span>
+        </div>
+
+        <article class="card" id="exitCard">
+          <div class="card-top">
+            <span class="order-id">#ORD-1026</span>
+            <span class="status">Preparing</span>
+          </div>
+          <h3>Grilled Salmon Plate</h3>
+          <p>Card blinks multiple times before fading out when completed or removed.</p>
+          <div class="meta">
+            <span>Table 03</span>
+            <span>AED 76.00</span>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="controls">
+      <button onclick="playAnimation('entryCard', 'card-enter')">Play Entry Animation</button>
+      <button onclick="playAnimation('moveCard', 'card-move')">Play Move Animation</button>
+      <button onclick="playAnimation('exitCard', 'card-exit')">Play Exit Animation</button>
+      <button onclick="playAll()">Play All</button>
+      <button onclick="resetCards()">Reset</button>
+    </section>
+  </main>
+
+  <script>
+    function playAnimation(cardId, animationClass) {
+      const card = document.getElementById(cardId);
+
+      card.classList.remove('card-enter', 'card-move', 'card-exit');
+      card.style.opacity = '1';
+      card.style.transform = 'none';
+
+      void card.offsetWidth;
+      card.classList.add(animationClass);
+    }
+
+    function playAll() {
+      playAnimation('entryCard', 'card-enter');
+
+      setTimeout(() => {
+        playAnimation('moveCard', 'card-move');
+      }, 350);
+
+      setTimeout(() => {
+        playAnimation('exitCard', 'card-exit');
+      }, 700);
+    }
+
+    function resetCards() {
+      const cards = document.querySelectorAll('.card');
+
+      cards.forEach(card => {
+        card.classList.remove('card-enter', 'card-move', 'card-exit');
+        card.style.opacity = '1';
+        card.style.transform = 'none';
+      });
+    }
+  </script>
+</body>
+</html>
